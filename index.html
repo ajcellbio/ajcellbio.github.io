@@ -185,17 +185,17 @@ section.block.news{border-top:1px solid var(--line)}
 .news-list time{color:var(--accent);font-weight:600}
 .news-list p{margin:0;font-size:17px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .news-list .nl{margin-top:6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px}
-.news-list a,.news-more a{color:var(--accent)}
-.news-more{margin-top:20px}
+.news-list a,.news-intro a{color:var(--accent)}
+.news-intro{margin:-10px 0 22px}
 @media (max-width:640px){.news-list li{grid-template-columns:minmax(0,1fr);gap:4px}}
 </style>
-<!-- Lab News: latest three Bluesky posts (no replies or reposts). Stays hidden if Bluesky cannot be reached. -->
+<!-- News From Bluesky: latest three Bluesky posts (no replies or reposts). Stays hidden if Bluesky cannot be reached. -->
 <section class="block news" id="news" hidden>
   <div class="col">
     <p class="label">News</p>
-    <h2>Lab News</h2>
+    <h2>News From Bluesky</h2>
+    <p class="news-intro">My latest posts from <a href="https://bsky.app/profile/ajcellbio.bsky.social" target="_blank" rel="noopener">@ajcellbio.bsky.social</a></p>
     <ol class="news-list"></ol>
-    <p class="news-more"><a href="https://bsky.app/profile/ajcellbio.bsky.social" target="_blank" rel="noopener">Follow on Bluesky</a></p>
   </div>
 </section>
 <section class="block alt" id="team">
@@ -397,6 +397,12 @@ footer .in{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;justify-con
   var sec=document.getElementById('news'),list=sec&&sec.querySelector('.news-list');
   if(!sec||!window.fetch)return;
   function link(href,text){var a=document.createElement('a');a.href=href;a.textContent=text;a.target='_blank';a.rel='noopener';return a}
+  /* Close up blank lines; drop a cut-off web address on its own line when the full link is shown below the post */
+  function tidy(t,ext){
+    return t.replace(/\uFFFC/g,'').split('\n').map(function(l){return l.trim()}).filter(function(l){
+      return l&&!(ext&&/^(https?:\/\/)?[\w-]+(\.[\w-]+)+\/\S*(\.\.\.|\u2026)$/.test(l));
+    }).join('\n');
+  }
   fetch('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+HANDLE+'&filter=posts_no_replies&limit=100')
   .then(function(r){if(!r.ok)throw 0;return r.json()})
   .then(function(d){
@@ -410,7 +416,7 @@ footer .in{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;justify-con
           ext=p.embed&&p.embed.external;
       t.dateTime=p.record.createdAt;
       t.textContent=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
-      tx.textContent=p.record.text.trim();nl.className='nl';
+      tx.textContent=tidy(p.record.text,ext);nl.className='nl';
       if(ext&&/^https?:/.test(ext.uri))nl.appendChild(link(ext.uri,ext.title||'Read more'));
       nl.appendChild(link('https://bsky.app/profile/'+HANDLE+'/post/'+p.uri.split('/').pop(),'View on Bluesky'));
       box.appendChild(tx);box.appendChild(nl);li.appendChild(t);li.appendChild(box);list.appendChild(li);
