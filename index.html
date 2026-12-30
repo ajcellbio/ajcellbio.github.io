@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alex Johnson plant cell biology lab</title>
+<meta name="description" content="Cell biology of plant-environment interactions: molecular mechanisms of endocytosis in Arabidopsis thaliana. University of Warwick.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: dark navy header, then a white page of one narrow reading column.
+   To change the colours, edit the tokens below. */
+:root{
+  --ink:#111111; --muted:#4a4a4a; --paper:#ffffff; --alt:#f2f2f2; --line:#dcdcdc;
+  --magenta:#d8117e; --accent:#b30f69; --accent-dark:#8a0a50; --tint:#fbe1ef;
+  --night:#111111; --glow:#ffffff; --glow-rgb:255,255,255;
+  --display:"Fraunces",Georgia,serif; --body:"Source Sans 3",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:18px;line-height:1.65}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;text-wrap:balance;margin:0}
+a{color:var(--accent)}
+a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:4px}
+p{margin:0 0 1em;max-width:65ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.more-link{margin-top:14px;font-weight:600}.more-link a{color:var(--accent);text-decoration:none;border-bottom:1px solid var(--tint)}.more-link a:hover{color:var(--accent-dark);border-bottom-color:currentColor}
+</style>
+</head>
+<body>
+
+<style>
+.nav{position:sticky;top:0;z-index:10;background:var(--magenta)}
+.nav-in{max-width:1000px;margin:0 auto;padding:0 20px;display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:56px}
+.brand{font-family:var(--display);font-weight:600;color:#fff;text-decoration:none;font-size:19px;white-space:nowrap}
+.links{display:flex;gap:4px;overflow-x:auto;min-width:0;scrollbar-width:none}
+.links::-webkit-scrollbar{display:none}
+.links a{color:#fff;text-decoration:none;font-size:15px;font-weight:500;padding:10px 12px;border-radius:6px;white-space:nowrap}
+.links a:hover{background:#b30f69}
+.links a:focus-visible,.brand:focus-visible{outline-color:#fff}
+.nav-toggle{display:none;align-items:center;gap:10px;background:transparent;color:#fff;border:1.5px solid rgba(255,255,255,.75);border-radius:8px;padding:7px 14px;font-family:inherit;font-weight:600;font-size:16px;line-height:1.2;cursor:pointer}
+.nav-toggle:hover{background:#b30f69}
+.nav-toggle:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.nav-toggle .bars{display:inline-block;width:16px;height:2px;background:#fff;box-shadow:0 -5px 0 #fff,0 5px 0 #fff}
+@media (max-width:640px){
+  .nav-in{justify-content:space-between;min-height:52px}
+  .nav-toggle{display:inline-flex}
+  .links{display:none;position:absolute;left:0;right:0;top:100%;flex-direction:column;gap:0;overflow:visible;background:var(--magenta);padding:4px 12px 12px;box-shadow:0 8px 18px rgba(0,0,0,.18)}
+  .nav.open .links{display:flex}
+  .links a{font-size:17px;padding:14px 12px}
+}
+</style>
+<header class="nav">
+  <div class="nav-in">
+    <a class="brand" href="#top">A. Johnson Lab</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="navlinks"><span class="bars" aria-hidden="true"></span>Menu</button>
+    <nav class="links" id="navlinks" aria-label="Sections">
+      <a href="#research">Research</a>
+      <a href="#team">Team</a>
+      <a href="#publications">Publications</a>
+      <a href="#funding">Funding</a>
+      <a href="#more">Community</a>
+      <a href="#join">Join</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+.hero{position:relative;overflow:hidden;background:#f2f2f2;border-bottom:1px solid var(--line)}
+.hero-in{position:relative;z-index:2;max-width:1000px;margin:0 auto;padding:42px 20px 36px}
+/* The header keeps the same size with or without photos. Slideshow: drop photos named 1.jpg, 2.jpg, 3.jpg ... into images/hero/ (next to index.html). Without 1.jpg the header stays plain grey. */
+.slides{position:absolute;inset:0;z-index:0}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.6s ease}
+.slides img.on{opacity:1}
+.hero.has-slides{border-bottom-color:#111;background:#111}
+.hero.has-slides::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(0,0,0,.68) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.25) 100%)}
+.hero.has-slides h1,.hero.has-slides .title,.hero.has-slides .where{color:#fff;text-shadow:0 1px 14px rgba(0,0,0,.45)}
+.hero.has-slides .btn:focus-visible{outline-color:#fff}
+.hero h1{font-size:clamp(32px,5vw,52px);color:var(--ink);max-width:22ch}
+.hero .title{font-family:var(--display);font-size:clamp(20px,2.6vw,26px);color:var(--accent-dark);margin:16px 0 4px}
+.hero .where{font-size:18px;color:var(--muted);margin:0 0 28px}
+.cta{display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,160px));gap:10px}
+.btn{display:block;text-align:center;padding:10px 12px;border-radius:8px;font-weight:600;text-decoration:none;font-size:16px;background:var(--magenta);color:#fff;border:1.5px solid var(--magenta)}
+.btn:hover{background:var(--accent-dark);border-color:var(--accent-dark)}
+.btn:focus-visible{outline-color:var(--ink)}
+@media (max-width:640px){.hero-in{padding:32px 20px 28px}.cta{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="hero" id="top">
+  <div class="slides" aria-hidden="true"></div>
+  <div class="hero-in">
+    <h1>Plant Cell Biology</h1>
+    <p class="title">Dr Alex Johnson</p>
+    <p class="where">University of Warwick, School of Life Sciences</p>
+    <div class="cta">
+      <a class="btn" href="https://profiles.warwick.ac.uk/u2473820-alex-johnson">Warwick Profile</a>
+      <a class="btn" href="https://scholar.google.com/citations?user=N6kIX1UAAAAJ&amp;hl=en">Google Scholar</a>
+      <a class="btn" href="https://bsky.app/profile/ajcellbio.bsky.social">Bluesky</a>
+      <a class="btn" href="https://github.com/ajohnsoncode">Code</a>
+    </div>
+  </div>
+</section>
+
+<style>
+section.block{padding:72px 20px}
+section.alt{background:var(--alt)}
+.col{max-width:720px;margin:0 auto}
+.wide{max-width:1000px;margin:0 auto}
+.label{font-size:13px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin:0 0 8px}
+.block h2{font-size:clamp(26px,3.5vw,34px);margin-bottom:24px}
+.big{font-size:20px}
+@media (max-width:640px){section.block{padding:52px 20px}}
+</style>
+<style>
+.qs{margin:0 0 28px;padding-left:1.3em}
+.qs li{margin-bottom:6px;padding-left:4px}
+.qs li::marker{color:var(--accent);font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:12px 0 0;list-style:none}
+.tags button{font:600 15px var(--body);color:var(--accent-dark);background:var(--tint);border:1.5px solid transparent;border-radius:999px;padding:6px 16px;cursor:pointer}
+.tags button::after{content:"+" / "";display:inline-block;width:.7em;margin-left:8px;text-align:center;font-weight:600}
+.tags button[aria-expanded="true"]::after{content:"\2013" / ""}
+.tags-hint{margin:20px 0 0;font-size:16px;color:var(--muted)}
+.tags button:hover{border-color:var(--accent)}
+.tags button[aria-expanded="true"]{background:var(--magenta);color:#fff}
+.tags button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tech-panel{position:relative;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:24px;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:24px;align-items:start}
+.tech-panel[hidden]{display:none}
+.tech-panel.wide{grid-template-columns:minmax(0,1fr)}
+.tech-panel video{display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:#fff;border:1px solid var(--line)}
+.tech-panel .figs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:720px){.tech-panel .figs{grid-template-columns:minmax(0,1fr)}}
+.tech-panel .figs img{aspect-ratio:auto;height:auto;object-fit:contain;border:1px solid var(--line)}
+.tech-panel .credit{margin:6px 0 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
+.tech-panel .refs{margin:6px 0 0;padding-left:20px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.tech-panel .refs li{margin:6px 0}
+.tech-panel .refs b{color:var(--ink);font-weight:600}
+@media (max-width:720px){.tech-panel{grid-template-columns:minmax(0,1fr)}}
+.tech-panel h3{font-size:22px;margin-bottom:12px}
+.tech-panel h3{padding-right:44px}
+.tp-close{position:absolute;top:12px;right:12px;z-index:2;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;color:var(--ink);font-size:24px;line-height:1;padding:0 0 3px;cursor:pointer;display:grid;place-items:center}
+.tp-close:hover{background:var(--tint);border-color:var(--accent);color:var(--accent-dark)}
+.tp-close:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.tech-panel h4{font:600 13px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:14px 0 2px}
+.tech-panel p{margin:0;font-size:16.5px}
+.tech-panel figure{margin:0}
+.tech-panel .tph,.tech-panel img{display:block;width:100%;aspect-ratio:4/3;border-radius:8px}
+.tech-panel img{object-fit:cover}
+.tech-panel .tph{display:grid;place-items:center;text-align:center;padding:12px;color:#d9d9d9;font-size:14px;font-weight:600;background:radial-gradient(circle at 30% 35%,rgba(255,255,255,.45) 0 3px,transparent 4px),radial-gradient(circle at 68% 60%,rgba(255,255,255,.4) 0 4px,transparent 5px),radial-gradient(circle at 50% 80%,rgba(255,255,255,.3) 0 2px,transparent 3px),#111}
+.tech-panel figcaption{font-size:14px;color:var(--muted);margin-top:8px}
+</style>
+<section class="block" id="research">
+  <div class="col">
+    <p class="label">Research</p>
+    <h2>Research Interests</h2>
+    <p class="big">The overall aim of my research is to investigate the cell biology underlying plant-environment interactions, specifically by uncovering the molecular mechanisms of endocytosis in the model system <em>Arabidopsis thaliana</em>.</p>
+    <p>Endocytosis is a physiologically significant sub-cellular process as it represents a major route of entry into the cell, and by internalising receptors and transporters from the cell surface it directly mediates the plants’ sensitivity and ability to respond appropriately to environmental stimuli.</p>
+    <p>The key questions I will investigate are:</p>
+    <ol class="qs">
+      <li>How do single events of endocytosis work?</li>
+      <li>How does clathrin-mediated endocytosis mediate plant-environment interactions?</li>
+      <li>How does endocytosis in plants compare to other eukaryotic models?</li>
+    </ol>
+    <p>The key techniques include in vivo quantitative imaging of single endocytic events, in vitro characterisation (biochemical interaction and biophysical assays) and in vivo spectroscopy.</p>
+    <p class="tags-hint">Select a technique to see how we use it.</p>
+    <ul class="tags"><li><button type="button" aria-expanded="false" aria-controls="tp-lm" data-tp="lm">Light microscopy (live imaging)</button></li><li><button type="button" aria-expanded="false" aria-controls="tp-em" data-tp="em">Electron microscopy (structural imaging)</button></li><li><button type="button" aria-expanded="false" aria-controls="tp-bio" data-tp="bio">Biochemistry (molecular mechanisms)</button></li><li><button type="button" aria-expanded="false" aria-controls="tp-spec" data-tp="spec">Spectroscopy (mechanical imaging)</button></li></ul>
+    <div id="tech-panels"><div class="tech-panel wide" id="tp-lm" hidden><div><h3>Light microscopy: live imaging</h3><h4>What it is</h4><p>Microscopy of living plants and cells allows us to probe endocytosis from whole plants down to single proteins. Confocal microscopy images tissues, total internal reflection fluorescence (TIRF) lights up only the plasma membrane so single endocytic events stand out, and structured illumination microscopy (SIM) provides a super-resolution view.</p><h4>How we use it</h4><p>Whole plant and tissue imaging allows us to determine the effects of endocytosis function on growth and development. The fluorescence approaches allow us to determine the precise temporal and spatial behaviour of proteins at live single events of endocytosis. Together, this allows us to link the molecular function of proteins to whole plant phenotypes.</p></div><figure><video controls muted playsinline preload="metadata" poster="media/live-imaging-poster.jpg" aria-label="Animation of live imaging across four scales: a whole Arabidopsis plant, root tissue by confocal microscopy, single clathrin events by TIRF, and TPLATE and clathrin at a single event by SIM"><source src="media/live-imaging.mp4" type="video/mp4"></video><figcaption>Live imaging across scales: from the whole plant, to root tissue by confocal, to single clathrin events by TIRF, to the arrangement of TPLATE and clathrin at a single event by SIM.</figcaption></figure><div><h4>References</h4><ol class="refs"><li><b>Johnson A</b> et al. Experimental toolbox for quantitative evaluation of clathrin-mediated endocytosis in the plant model Arabidopsis. <i>J Cell Sci</i> (2020) 133(15): jcs248062. <a href="https://doi.org/10.1242/jcs.248062">doi:10.1242/jcs.248062</a></li><li><b>Johnson A</b>, Vert G. Single event resolution of plant plasma membrane protein endocytosis by TIRF microscopy. <i>Front Plant Sci</i> (2017) 8: 612. <a href="https://doi.org/10.3389/fpls.2017.00612">doi:10.3389/fpls.2017.00612</a></li><li><b>Johnson A</b> et al. The TPLATE complex mediates membrane bending during plant clathrin-mediated endocytosis. <i>PNAS</i> (2021) 118(51): e2113046118. <a href="https://doi.org/10.1073/pnas.2113046118">doi:10.1073/pnas.2113046118</a></li></ol></div></div><div class="tech-panel wide" id="tp-em" hidden><div><h3>Electron microscopy: structural imaging</h3><h4>What it is</h4><p>Electron microscopy images samples with beams of electrons, reaching nanometre detail. Scanning EM (SEM) shows the surface of a membrane, and STEM tomography adds a third dimension by imaging from many angles.</p><h4>How we use it</h4><p>We unroof plant protoplasts to expose the inner face of the plasma membrane, then image the clathrin-coated vesicles attached to it: in 2D by SEM, and in 3D by STEM tomography, to see how the clathrin coat is built.</p></div><figure><video controls muted playsinline preload="metadata" poster="media/cme-unroofing-poster.jpg" aria-label="Animation of the unroofing workflow: attach cells, unroof and fix, coat with platinum, image by SEM, 3D reconstruction by STEM tomography"><source src="media/cme-unroofing.mp4" type="video/mp4"></video><figcaption>The unroofing workflow, from attached cells to a 3D reconstruction of a single clathrin-coated vesicle.</figcaption></figure><div><h4>References</h4><ol class="refs"><li><b>Johnson A</b> et al. Experimental toolbox for quantitative evaluation of clathrin-mediated endocytosis in the plant model Arabidopsis. <i>J Cell Sci</i> (2020) 133(15): jcs248062. <a href="https://doi.org/10.1242/jcs.248062">doi:10.1242/jcs.248062</a></li><li><b>Johnson A</b> et al. Three-dimensional visualization of planta clathrin-coated vesicles at ultrastructural resolution. <i>Mol Plant</i> (2022) 15(10): 1533–1542. <a href="https://doi.org/10.1016/j.molp.2022.09.003">doi:10.1016/j.molp.2022.09.003</a></li></ol></div></div><div class="tech-panel wide" id="tp-bio" hidden><div><h3>Biochemistry: molecular mechanisms</h3><h4>What it is</h4><p>Biochemistry tests how proteins behave as purified components, away from the complexity of the cell. We ask which proteins bind each other, how post-translational modifications such as ubiquitination shape those interactions, and whether a protein can do a job on its own once it is rebuilt in a test tube (in vitro reconstitution).</p><h4>How we use it</h4><p>We map which endocytic proteins interact and how they are modified, then rebuild the reaction from purified proteins and artificial membranes. For example, the EH domains of the TPLATE complex subunit AtEH1/Pan1 can bend membranes on their own.</p></div><div class="figs"><figure><img src="media/k63-sensor-fig2a.png" alt="Diagram of two protein sensors, Vx3K0 and Vx3NB, used to capture proteins carrying K63-linked polyubiquitin chains from a mixture" loading="lazy"><figcaption><b>Protein–protein interactions and post-translational modifications.</b> A sensor that captures proteins carrying K63-linked polyubiquitin chains. Vx3K0 binds the chains, while the non-binding Vx3NB version is the control. From Johnson and Vert (2016), Figure 2A.</figcaption></figure><figure><img src="media/eh-liposome-fig4a.jpg" alt="Electron micrographs of artificial vesicles after 2 minutes: intact in the control, and broken into small remodelled structures with the EH1.1 domain" loading="lazy"><figcaption><b>In vitro reconstitution.</b> Electron micrographs of artificial vesicles after 2 minutes with no protein (control) or with the EH1.1 domain, which remodels them without any other proteins. Scale bars, 200 nm. From Johnson et al. (2021), Figure 4A.</figcaption></figure></div><div><h4>References</h4><ol class="refs"><li><b>Johnson A</b>, Vert G. Unraveling K63 polyubiquitination networks by sensor-based proteomics. <i>Plant Physiol</i> (2016) 171(3): 1808–1820. <a href="https://doi.org/10.1104/pp.16.00619">doi:10.1104/pp.16.00619</a></li><li><b>Johnson A</b> et al. The TPLATE complex mediates membrane bending during plant clathrin-mediated endocytosis. <i>PNAS</i> (2021) 118(51): e2113046118. <a href="https://doi.org/10.1073/pnas.2113046118">doi:10.1073/pnas.2113046118</a></li></ol></div></div><div class="tech-panel wide" id="tp-spec" hidden><div><h3>Spectroscopy: mechanical imaging</h3><h4>What it is</h4><p>Brillouin light scattering spectroscopy reads how light scatters from tiny thermal vibrations in a sample. Those vibrations report on the mechanical properties of the material, with no contact and no labels.</p><h4>How we use it</h4><p>We use it to measure the mechanical properties of living cells and tissues, and link them to endocytosis and growth.</p></div><figure><video controls muted playsinline preload="metadata" poster="media/brillouin-roots-poster.jpg" aria-label="Animation of Brillouin microscopy of an Arabidopsis root: optical scanning, acoustic vibrations in the cell wall and cell interior, and the resulting Brillouin spectra"><source src="media/brillouin-roots.mp4" type="video/mp4"></video><figcaption>How a Brillouin map of a living Arabidopsis root is built: the laser scans the sample, and the spectrum at each point reports on its mechanical properties.</figcaption><p class="credit">Raw image: Markéta Šámalová, unpublished. Scheme adapted from Prevedel et al., 2019, <a href="https://arxiv.org/abs/1901.02006">arXiv:1901.02006</a> (CC BY 4.0), with changes.</p></figure></div></div>
+  </div>
+</section><style>
+.person{display:grid;grid-template-columns:140px minmax(0,1fr);gap:28px;align-items:start}
+.photo{width:140px;aspect-ratio:1;border-radius:50%;background:var(--magenta);display:grid;place-items:center;color:#fff;font-family:var(--display);font-size:46px;overflow:hidden}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.person h3{font-size:24px}
+.person .role{color:var(--accent-dark);font-weight:600;margin:2px 0 16px}
+@media (max-width:640px){.person{grid-template-columns:minmax(0,1fr)}.photo{width:110px}}
+.bio{margin-top:8px}.det.bio summary{font-family:var(--body);font-weight:600;font-size:16px;color:var(--accent);padding:10px 0}.bio p{margin-top:4px}
+.note{margin-top:28px;padding:14px 18px;background:#fff;border:1px dashed #bbbbbb;border-radius:10px;font-size:16px;color:var(--muted)}
+</style>
+<style>
+section.block.news{border-top:1px solid var(--line)}
+.news-list{list-style:none;margin:0;padding:0}
+.news-list li{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:16px 0;border-top:1px solid var(--line)}
+.news-list li:last-child{border-bottom:1px solid var(--line)}
+.news-list time{color:var(--accent);font-weight:600}
+.news-list p{margin:0;font-size:17px;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
+.news-list .nl{margin-top:6px;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 18px}
+.news-list a,.news-more a{color:var(--accent)}
+.news-more{margin-top:20px}
+@media (max-width:640px){.news-list li{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<!-- Lab News: latest three Bluesky posts (no replies or reposts). Stays hidden if Bluesky cannot be reached. -->
+<section class="block news" id="news" hidden>
+  <div class="col">
+    <p class="label">News</p>
+    <h2>Lab News</h2>
+    <ol class="news-list"></ol>
+    <p class="news-more"><a href="https://bsky.app/profile/ajcellbio.bsky.social" target="_blank" rel="noopener">Follow on Bluesky</a></p>
+  </div>
+</section>
+<section class="block alt" id="team">
+  <div class="col">
+    <p class="label">Team</p>
+    <h2>The Lab</h2>
+    <div class="person">
+      <div class="photo"><img src="images/team/alex-johnson.jpg" alt="Portrait of Dr Alex Johnson"></div>
+      <div>
+        <h3>Dr Alex Johnson</h3>
+        <div class="role">Principal investigator</div>
+        <p>I combine molecular biology, biochemistry, quantitative imaging and spectroscopy to answer questions across a range of model systems and understand the fundamental principles of eukaryotic cell biology.</p>
+        <p class="more-link"><a href="https://profiles.warwick.ac.uk/u2473820-alex-johnson" target="_blank" rel="noopener">Full background on my Warwick profile &rarr;</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.pubs{list-style:none;margin:0;padding:0}
+.pubs li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.pubs li:last-child{border-bottom:1px solid var(--line)}
+.pubs .yr{color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums}
+.pubs .t{font-weight:600;line-height:1.35}
+.pubs .au{font-size:15px;color:var(--ink);margin-top:2px}
+.pubs .au b,.pubs .j b{font-weight:600;color:var(--ink)}
+.pubs .j{font-size:15px;color:var(--muted)}
+.sub{font-size:22px;margin:40px 0 12px}
+.fl .t{display:flex;justify-content:space-between;align-items:baseline;gap:4px 16px;flex-wrap:wrap}
+.fl .amt{font-family:var(--display);font-weight:600;white-space:nowrap}
+.pubs .j a{margin-left:4px;font-weight:600;overflow-wrap:anywhere}
+.more-p{margin-top:20px}
+</style>
+<section class="block" id="publications">
+  <div class="col">
+    <p class="label">Publications</p>
+    <h2>Selected Publications</h2>
+    <ol class="pubs">
+      <li><span class="yr">2026</span><div><div class="t">Clathrin-mediated endocytosis in plants: historical to modern advances</div><div class="au">Mattson T, Bednarek S, <b>Johnson A</b></div><div class="j"><em>Traffic</em> (2026) 27(2): e70037. <a href="https://doi.org/10.1111/TRA.70037">doi:10.1111/TRA.70037</a></div></div></li>
+      <li><span class="yr">2022</span><div><div class="t">Three-dimensional visualization of planta clathrin-coated vesicles at ultrastructural resolution</div><div class="au"><b>Johnson A</b> et al.</div><div class="j"><em>Molecular Plant</em> (2022) 15(10): 1533–1542. <a href="https://doi.org/10.1016/J.MOLP.2022.09.003">doi:10.1016/J.MOLP.2022.09.003</a></div></div></li>
+      <li><span class="yr">2021</span><div><div class="t">The TPLATE complex mediates membrane bending during plant clathrin-mediated endocytosis</div><div class="au"><b>Johnson A</b> et al.</div><div class="j"><em>PNAS</em> (2021) 118(51): e2113046118. <a href="https://doi.org/10.1073/PNAS.2113046118">doi:10.1073/PNAS.2113046118</a></div></div></li>
+      <li><span class="yr">2020</span><div><div class="t">Evolutionarily unique mechanistic framework of clathrin-mediated endocytosis in plants</div><div class="au">Narasimhan M, <b>Johnson A</b> et al.</div><div class="j"><em>eLife</em> (2020) 9: e52067. <a href="https://doi.org/10.7554/eLife.52067">doi:10.7554/eLife.52067</a></div></div></li>
+    </ol>
+    <p class="more-p">For the full list, please see my <a href="https://profiles.warwick.ac.uk/u2473820-alex-johnson/publications">Warwick Profile</a>, <a href="https://orcid.org/0000-0002-2739-8843">ORCID</a> or <a href="https://scholar.google.com/citations?user=N6kIX1UAAAAJ&amp;hl=en">Google Scholar</a>.</p>
+  </div>
+</section><style>
+.award b{font-family:var(--display);font-size:20px;margin-right:12px;color:var(--accent)}
+</style>
+<section class="block alt" id="funding">
+  <div class="col">
+    <p class="label">Funding</p>
+    <h2>Research Funding</h2>
+    <ol class="pubs fl">
+      <li><span class="yr">2025</span><div><div class="t"><a href="https://gtr.ukri.org/find-research-and-innovation/project/55cd1d16-ed15-4f22-bf0c-67d5cc955a7b" target="_blank" rel="noopener">BBSRC ALERT</a></div><div class="au"><b>Project lead</b></div><div class="j">BrillFM: a correlative micro- and spectro-scope to optically probe cellular dynamics and biomechanics.</div></div></li>
+      <li><span class="yr">2025</span><div><div class="t"><a href="https://wellcome.org/research-funding/funding-portfolio/funded-grants/coated-vesicle-adaptors-1" target="_blank" rel="noopener">Wellcome Discovery Award</a></div><div class="au">Collaborator. PI: <a href="https://www.cimr.cam.ac.uk/staff/professor-margaret-robinson-frs">Margaret Robinson</a></div><div class="j">Coated vesicle adaptors.</div></div></li>
+      <li><span class="yr">2025</span><div><div class="t"><a href="https://gtr.ukri.org/find-research-and-innovation/project/1f06e46a-4291-4842-9c10-7482a405c114" target="_blank" rel="noopener">MRC Equipment</a></div><div class="au">Specialist. PI: <a href="https://experts.exeter.ac.uk/43779-giselle-cheung">Giselle Cheung</a></div><div class="j">Nanoscopic investigation of dynamic subcellular events in health and disease using TauSTED technology.</div></div></li>
+    </ol>
+    <h3 class="sub">Awards</h3>
+    <ol class="pubs">
+      <li><span class="yr">2023</span><div><div class="t"><a href="https://www.rms.org.uk/opportunities/competitions-awards/rms-early-career-award.html" target="_blank" rel="noopener">The Royal Microscopical Society Early Career Award</a></div></div></li>
+    </ol>
+  </div>
+</section><style>
+.det{border-top:1px solid var(--line)}
+.det:last-of-type{border-bottom:1px solid var(--line)}
+.det summary{cursor:pointer;padding:16px 0;font-family:var(--display);font-weight:600;font-size:20px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+.det summary::-webkit-details-marker{display:none}
+.det summary::after{content:"+";color:var(--accent);font-size:24px;line-height:1}
+.det[open] summary::after{content:"\2212"}
+.pubs.sm{margin:0}
+.pubs.sm li{padding:7px 0;grid-template-columns:84px minmax(0,1fr)}
+.pubs.sm .yr{margin-left:0;font-size:14px}
+.pubs.sm .t{font-size:15px;line-height:1.35}
+.pubs.sm .j b{font-weight:600;color:var(--ink)}
+.pubs.sm .j{font-size:13px;margin-top:1px}
+.det .pubs{margin:0 0 16px}
+.det .pubs li{padding:7px 0;grid-template-columns:52px minmax(0,1fr)}
+.det .pubs .yr{margin-left:0;font-size:14px}
+.det .pubs .t{font-size:15px;line-height:1.35}
+.det .pubs .j{font-size:13px;margin-top:1px}
+.det .pubs li:last-child{border-bottom:0}
+.det ul{list-style:none;margin:0 0 20px;padding:0;display:grid;gap:10px;font-size:16px}
+.det li span{color:var(--muted);margin-left:6px}
+.tl li b{font-weight:600}
+</style>
+<section class="block" id="more">
+  <div class="col">
+    <p class="label">Community Engagement</p>
+    <h2>Conference Organisation and Committees</h2>
+    <ol class="pubs sm">
+      <li><span class="yr">2026–date</span><div><div class="t"><a href="https://focalplane.biologists.com/macro-to-micro-quantitative-plant-imaging-across-scales-webinar-series/">Macro to Micro: quantitative plant imaging webinar series</a></div><div class="j"><b>Co-founder</b> · Online quarterly webinar series, with FocalPlane</div></div></li>
+      <li><span class="yr">2025–date</span><div><div class="t"><a href="https://www.plantcellbiologyinternational.org">Plant Cell Biology International</a></div><div class="j"><b>Organising committee</b> · Crete, Greece</div></div></li>
+      <li><span class="yr">2024–date</span><div><div class="t"><a href="https://rms.org.uk/community/science-sections/life-sciences.html">Royal Microscopical Society Life Sciences Committee</a></div></div></li>
+      <li><span class="yr">2024–date</span><div><div class="t"><a href="https://www.ukri.org/apply-for-funding/our-fellowship-opportunities/future-leaders-fellowships/expert-review">UKRI Talent Peer Review College</a></div></div></li>
+      <li><span class="yr">2026</span><div><div class="t"><a href="https://www.biobrillouin.org/events/10th-biobrillouin-2026">10th International BioBrillouin Conference</a></div><div class="j"><b>Organising committee</b> · Exeter, UK</div></div></li>
+      <li><span class="yr">2026</span><div><div class="t"><a href="https://www.imc21.org.uk/congress/scientific-programme">IMC21, Plant Imaging session</a></div><div class="j"><b>Co-chair and organiser</b> · Liverpool, UK</div></div></li>
+      <li><span class="yr">2026</span><div><div class="t"><a href="https://www.biologists.com/workshops/February-2026">Macro to Micro: Quantitative plant imaging across scales</a></div><div class="j"><b>Organising committee</b> · Company of Biologists Workshop, Buxted Park, East Sussex, UK</div></div></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.join-card{margin-top:28px;padding:22px 24px;background:#fff;border:1px solid var(--line);border-left:4px solid var(--magenta);border-radius:10px}
+.join-card h3{font-size:20px}
+.join-card p{margin:10px 0 0;font-size:17px}
+.join-card .btn{display:inline-block;margin-top:18px;padding:10px 20px}
+</style>
+<section class="block alt" id="join">
+  <div class="col">
+    <p class="label">Join Us</p>
+    <h2>Join the Lab</h2>
+    <p>I am always glad to hear from curious people who want to understand how plant cells sense and respond to their environment. I welcome enquiries from prospective undergraduate and master's students, PhD students, postdoctoral researchers and visiting researchers.</p>
+    <p>If you are interested, please email me with a short CV and a few lines about your research interests and what draws you to the lab. If you are thinking of applying for your own fellowship funding, get in touch early so that we can talk it through.</p>
+    <div class="join-card">
+      <h3>PhD Studentships Through MIBTP</h3>
+      <p>I advertise PhD positions through the Midlands Integrative Biosciences Training Partnership (MIBTP), a BBSRC Doctoral Training Partnership. Any current opportunities are listed on my MIBTP page.</p>
+      <a class="btn" href="https://warwick.ac.uk/fac/cross_fac/mibtp/phd/supervisors/ajohnson/">View My MIBTP Page</a>
+    </div>
+  </div>
+</section><style>
+.contact{background:var(--magenta);color:#fff;padding:72px 20px}
+.contact .in{max-width:720px;margin:0 auto}
+.contact h2{font-size:clamp(28px,4vw,38px);color:#fff}
+.contact p{color:#fff;margin:16px 0 20px}
+.contact a{color:#fff}
+.contact a.mail{font-family:var(--display);font-size:clamp(20px,3vw,26px);overflow-wrap:anywhere}
+.contact a:focus-visible{outline-color:#fff}
+.addr{margin-top:28px;display:flex;flex-wrap:wrap;gap:8px 28px;font-size:16px;color:#fff}
+footer{background:#111;color:#bdbdbd;font-size:14px;padding:20px}
+footer .in{max-width:720px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+</style>
+<section class="contact" id="contact">
+  <div class="in">
+    <h2>Want to Connect?</h2>
+    <p>Email is the best way to reach the lab.</p>
+    <a class="mail" href="mailto:Alex.J.Johnson@warwick.ac.uk">Alex.J.Johnson@warwick.ac.uk</a>
+    <div class="addr">
+      <span>School of Life Sciences, University of Warwick, Coventry, UK</span>
+      <a href="https://profiles.warwick.ac.uk/u2473820-alex-johnson">Warwick profile</a>
+      <a href="https://orcid.org/0000-0002-2739-8843">ORCID</a>
+      <a href="https://www.linkedin.com/in/alex-johnson-8433043a9/">LinkedIn</a>
+    </div>
+  </div>
+</section>
+<footer><div class="in"><span>© 2027 Alex Johnson</span><span>University of Warwick</span></div></footer>
+
+<script>
+(function(){
+  /* Phone menu */
+  var nav=document.querySelector('.nav'),tg=nav&&nav.querySelector('.nav-toggle');
+  if(tg){
+    var setOpen=function(o){nav.classList.toggle('open',o);tg.setAttribute('aria-expanded',o?'true':'false')};
+    tg.addEventListener('click',function(){setOpen(!nav.classList.contains('open'))});
+    nav.querySelectorAll('.links a').forEach(function(a){a.addEventListener('click',function(){setOpen(false)})});
+    document.addEventListener('keydown',function(e){if(e.key==='Escape')setOpen(false)});
+  }
+})();
+(function(){
+  /* Hero slideshow: looks for images/hero/1.jpg, 2.jpg, ... and stops at the first missing one */
+  var hero=document.getElementById('top'),box=hero.querySelector('.slides'),imgs=[],cur=0,timer=null;
+  var still=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function show(n){imgs.forEach(function(im,i){im.classList.toggle('on',i===n)});cur=n}
+  function start(){if(timer||still||imgs.length<2)return;timer=setInterval(function(){show((cur+1)%imgs.length)},6500)}
+  var POS={4:'50% 100%'}; /* slide 4 (plants): keep the pots on the bottom edge */
+  function probe(n){
+    var im=new Image();im.alt='';im.decoding='async';
+    if(POS[n])im.style.objectPosition=POS[n];
+    im.onload=function(){
+      box.appendChild(im);imgs.push(im);
+      if(imgs.length===1){hero.classList.add('has-slides');requestAnimationFrame(function(){show(0)})}
+      start();if(n<20)probe(n+1);
+    };
+    im.onerror=function(){};
+    im.src='images/hero/'+n+'.jpg';
+  }
+  probe(1);
+
+  /* Technique panels: one open at a time; click again to close */
+  var tb=document.querySelectorAll('.tags button');
+  tb.forEach(function(b){b.addEventListener('click',function(){
+    var open=b.getAttribute('aria-expanded')==='true';
+    tb.forEach(function(o){o.setAttribute('aria-expanded','false');document.getElementById('tp-'+o.dataset.tp).hidden=true});
+    if(!open){b.setAttribute('aria-expanded','true');document.getElementById('tp-'+b.dataset.tp).hidden=false}
+  })});
+  /* Close button (x) in each panel */
+  tb.forEach(function(b){
+    var p=document.getElementById('tp-'+b.dataset.tp),x=document.createElement('button');
+    x.type='button';x.className='tp-close';x.innerHTML='&times;';
+    x.setAttribute('aria-label','Close '+b.textContent.replace(/\s*\(.*\)/,''));
+    x.addEventListener('click',function(){p.hidden=true;b.setAttribute('aria-expanded','false');b.focus()});
+    p.insertBefore(x,p.firstChild);
+  });
+})();
+</script>
+<script>
+/* Lab News from Bluesky */
+(function(){
+  var HANDLE='ajcellbio.bsky.social',COUNT=3;
+  var sec=document.getElementById('news'),list=sec&&sec.querySelector('.news-list');
+  if(!sec||!window.fetch)return;
+  function link(href,text){var a=document.createElement('a');a.href=href;a.textContent=text;a.target='_blank';a.rel='noopener';return a}
+  fetch('https://public.api.bsky.app/xrpc/app.bsky.feed.getAuthorFeed?actor='+HANDLE+'&filter=posts_no_replies&limit=100')
+  .then(function(r){if(!r.ok)throw 0;return r.json()})
+  .then(function(d){
+    var posts=d.feed.filter(function(f){return !f.reason&&f.post.author.handle===HANDLE&&!f.post.record.reply&&f.post.record.text})
+      .map(function(f){return f.post})
+      .sort(function(a,b){return new Date(b.record.createdAt)-new Date(a.record.createdAt)}).slice(0,COUNT);
+    if(!posts.length)return;
+    posts.forEach(function(p){
+      var li=document.createElement('li'),t=document.createElement('time'),box=document.createElement('div'),
+          tx=document.createElement('p'),nl=document.createElement('div'),dt=new Date(p.record.createdAt),
+          ext=p.embed&&p.embed.external;
+      t.dateTime=p.record.createdAt;
+      t.textContent=dt.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+      tx.textContent=p.record.text.trim();nl.className='nl';
+      if(ext&&/^https?:/.test(ext.uri))nl.appendChild(link(ext.uri,ext.title||'Read more'));
+      nl.appendChild(link('https://bsky.app/profile/'+HANDLE+'/post/'+p.uri.split('/').pop(),'View on Bluesky'));
+      box.appendChild(tx);box.appendChild(nl);li.appendChild(t);li.appendChild(box);list.appendChild(li);
+    });
+    sec.hidden=false;
+  }).catch(function(){});
+})();
+</script>
+</body>
+</html>
